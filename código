@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerador de Senhas Seguras</title>
     <style>
-        /* --- CSS (Estilos) --- */
+        /* --- CSS: Estilização da Interface --- */
         :root {
-            --primary-color: #6366f1;
-            --secondary-color: #4f46e5;
-            --bg-color: #f3f4f6;
-            --container-bg: #ffffff;
-            --text-color: #1f2937;
-            --text-secondary: #6b7280;
+            --bg-color: #eceff1;
+            --card-bg: #ffffff;
+            --primary-color: #4a90e2;
+            --text-color: #333;
+            --weak-color: #e74c3c;
+            --medium-color: #f1c40f;
+            --strong-color: #2ecc71;
         }
 
         * {
@@ -25,45 +26,43 @@
         body {
             background-color: var(--bg-color);
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
             min-height: 100vh;
-            padding: 20px;
         }
 
         .container {
-            background-color: var(--container-bg);
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            background: var(--card-bg);
             padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             width: 100%;
             max-width: 450px;
         }
 
         h2 {
-            color: var(--text-color);
             text-align: center;
+            color: var(--text-color);
             margin-bottom: 1.5rem;
-            font-size: 1.8rem;
         }
 
-        /* Area de Resultado */
+        /* Área de Exibição da Senha */
         .result-container {
-            background-color: #eee;
+            background-color: #f8f9fa;
             border-radius: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 16px;
-            margin-bottom: 1.5rem;
-            position: relative;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
         }
 
         .result-text {
             font-size: 1.2rem;
-            font-family: 'Courier New', monospace;
-            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
             word-break: break-all;
+            color: var(--text-color);
             font-weight: bold;
         }
 
@@ -73,44 +72,66 @@
             cursor: pointer;
             font-size: 1.2rem;
             color: var(--primary-color);
-            transition: 0.2s;
+            transition: transform 0.2s;
         }
 
         .btn-copy:hover {
-            color: var(--secondary-color);
             transform: scale(1.1);
         }
 
+        /* Barra de Força */
+        .strength-section {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .strength-bar {
+            height: 10px;
+            background-color: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease, background-color 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .strength-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #777;
+        }
+
         /* Configurações */
+        .settings {
+            margin-bottom: 1.5rem;
+        }
+
         .setting {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 1rem;
-            color: var(--text-color);
         }
 
         .setting label {
-            font-size: 1rem;
+            color: var(--text-color);
         }
 
         input[type="checkbox"] {
-            accent-color: var(--primary-color);
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             cursor: pointer;
         }
 
         input[type="range"] {
             width: 100%;
-            margin-bottom: 1.5rem;
-            accent-color: var(--primary-color);
             cursor: pointer;
-        }
-
-        .length-display {
-            font-weight: bold;
-            color: var(--primary-color);
         }
 
         /* Botão Principal */
@@ -118,74 +139,71 @@
             background-color: var(--primary-color);
             color: white;
             border: none;
-            border-radius: 8px;
             width: 100%;
-            padding: 14px;
+            padding: 1rem;
+            border-radius: 8px;
             font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
-            transition: background 0.3s;
+            transition: background-color 0.3s;
         }
 
         .btn-generate:hover {
-            background-color: var(--secondary-color);
+            background-color: #357abd;
         }
 
-        /* Toast de notificação */
-        .toast {
-            position: absolute;
-            top: -50px;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: var(--text-color);
-            color: white;
-            padding: 8px 16px;
-            border-radius: 4px;
-            opacity: 0;
-            transition: 0.3s;
-        }
+        /* Classes de Força */
+        .strength-weak { background-color: var(--weak-color); width: 30%; }
+        .strength-medium { background-color: var(--medium-color); width: 60%; }
+        .strength-strong { background-color: var(--strong-color); width: 100%; }
 
-        .toast.show {
-            top: 20px;
-            opacity: 1;
-        }
     </style>
 </head>
 <body>
 
     <div class="container">
         <h2>Gerador de Senhas</h2>
-        
+
+        <!-- Exibição da Senha -->
         <div class="result-container">
-            <span class="result-text" id="result">...</span>
-            <button class="btn-copy" id="copy-btn" title="Copiar">
+            <span id="result" class="result-text">Clique em Gerar</span>
+            <button class="btn-copy" id="copyBtn" title="Copiar para área de transferência">
                 📋
             </button>
         </div>
-        
-        <div class="length-setting">
-            <div class="setting">
-                <label for="length">Tamanho da Senha</label>
-                <span class="length-display" id="length-val">12</span>
+
+        <!-- Indicador de Força -->
+        <div class="strength-section">
+            <div class="strength-bar">
+                <div class="strength-fill" id="strengthBar"></div>
             </div>
-            <input type="range" id="length" min="4" max="32" value="12">
+            <div class="strength-text" id="strengthText">Aguarde...</div>
         </div>
 
+        <!-- Controles -->
         <div class="settings">
+            <div class="setting">
+                <label for="length">Tamanho: <span id="lengthVal">12</span></label>
+                <input type="range" id="length" min="4" max="32" value="12">
+            </div>
+
             <div class="setting">
                 <label for="uppercase">Letras Maiúsculas (A-Z)</label>
                 <input type="checkbox" id="uppercase" checked>
             </div>
+
             <div class="setting">
                 <label for="lowercase">Letras Minúsculas (a-z)</label>
                 <input type="checkbox" id="lowercase" checked>
             </div>
+
             <div class="setting">
                 <label for="numbers">Números (0-9)</label>
                 <input type="checkbox" id="numbers" checked>
             </div>
+
             <div class="setting">
-                <label for="symbols">Símbolos (!@#$%)</label>
+                <label for="symbols">Símbolos (!@#$)</label>
                 <input type="checkbox" id="symbols" checked>
             </div>
         </div>
@@ -194,18 +212,23 @@
     </div>
 
     <script>
-        /* --- JavaScript (Lógica) --- */
-        
+        /* --- JavaScript: Lógica do Programa --- */
+
         const resultEl = document.getElementById('result');
         const lengthEl = document.getElementById('length');
-        const lengthVal = document.getElementById('length-val');
+        const lengthVal = document.getElementById('lengthVal');
         const uppercaseEl = document.getElementById('uppercase');
         const lowercaseEl = document.getElementById('lowercase');
         const numbersEl = document.getElementById('numbers');
         const symbolsEl = document.getElementById('symbols');
         const generateBtn = document.getElementById('generate');
-        const copyBtn = document.getElementById('copy-btn');
+        const copyBtn = document.getElementById('copyBtn');
+        
+        // Elementos da barra de força
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
 
+        // Arrays de caracteres
         const randomFunc = {
             lower: getRandomLower,
             upper: getRandomUpper,
@@ -213,12 +236,26 @@
             symbol: getRandomSymbol
         };
 
-        // Atualiza o número do tamanho na interface
+        // Atualiza o número do tamanho na tela
         lengthEl.addEventListener('input', (e) => {
             lengthVal.innerText = e.target.value;
         });
 
-        // Gera a senha ao clicar no botão
+        // Botão Copiar
+        copyBtn.addEventListener('click', () => {
+            const password = resultEl.innerText;
+            if (!password || password === 'Clique em Gerar') return;
+            
+            navigator.clipboard.writeText(password);
+            
+            // Feedback visual simples
+            copyBtn.innerText = '✅';
+            setTimeout(() => {
+                copyBtn.innerText = '📋';
+            }, 1500);
+        });
+
+        // Botão Gerar
         generateBtn.addEventListener('click', () => {
             const length = +lengthEl.value;
             const hasLower = lowercaseEl.checked;
@@ -226,58 +263,43 @@
             const hasNumber = numbersEl.checked;
             const hasSymbol = symbolsEl.checked;
 
-            resultEl.innerText = generatePassword(
-                length, 
-                hasLower, 
-                hasUpper, 
-                hasNumber, 
-                hasSymbol
-            );
-        });
-
-        // Copia para a área de transferência
-        copyBtn.addEventListener('click', () => {
+            resultEl.innerText = generatePassword(hasLower, hasUpper, hasNumber, hasSymbol, length);
+            
+            // Calcula e exibe a força
             const password = resultEl.innerText;
-            if (!password) return;
-
-            navigator.clipboard.writeText(password).then(() => {
-                // Feedback visual simples (poderia usar um toast)
-                const originalText = copyBtn.innerText;
-                copyBtn.innerText = '✅';
-                setTimeout(() => {
-                    copyBtn.innerText = originalText;
-                }, 1500);
-            });
+            calculateStrength(password);
         });
 
-        function generatePassword(length, lower, upper, number, symbol) {
+        // Função principal de geração
+        function generatePassword(lower, upper, number, symbol, length) {
             let generatedPassword = '';
             const typesCount = lower + upper + number + symbol;
             const typesArr = [{lower}, {upper}, {number}, {symbol}].filter(item => Object.values(item)[0]);
 
+            // Se nada estiver marcado
             if (typesCount === 0) {
-                return 'Selecione ao menos uma opção!';
+                return '';
             }
 
-            // Cria a senha
-            for (let i = 0; i < length; i += typesCount) {
-                typesArr.forEach(type => {
-                    const funcName = Object.keys(type)[0];
+            // Gera a senha garantindo pelo menos 1 caractere de cada tipo selecionado
+            for (let i = 0; i < length; i++) {
+                // Se não tiver tipos suficientes preenchidos, garante um de cada tipo
+                if (i < typesCount) {
+                     const funcName = Object.keys(typesArr[i])[0]; // Pega o nome da chave (ex: 'lower')
+                     generatedPassword += randomFunc[funcName]();
+                } else {
+                    // Após garantir os tiposBase, preenche o resto aleatoriamente
+                    const randomType = typesArr[Math.floor(Math.random() * typesArr.length)];
+                    const funcName = Object.keys(randomType)[0];
                     generatedPassword += randomFunc[funcName]();
-                });
+                }
             }
 
-            // Embaralha os caracteres para não ficarem sequenciais (ex: Aa1Bb2...)
-            const finalPassword = shuffleString(generatedPassword.slice(0, length));
-            
-            return finalPassword;
+            // Embaralhar resultado (opcional, para não ficar segue-segue-...)
+            return shuffleString(generatedPassword);
         }
 
-        function shuffleString(str) {
-            return str.split('').sort(function(){return 0.5-Math.random()}).join('');
-        }
-
-        // Funções de geração de caracteres
+        // Funções de caractereres
         function getRandomLower() {
             return String.fromCharCode(Math.floor(Math.random() * 26) + 97);
         }
@@ -294,6 +316,51 @@
             const symbols = '!@#$%^&*(){}[]=<>/,.';
             return symbols[Math.floor(Math.random() * symbols.length)];
         }
+
+        function shuffleString(str) {
+            return str.split('').sort(function(){return 0.5-Math.random()}).join('');
+        }
+
+        // --- Lógica de Cálculo de Força ---
+        function calculateStrength(password) {
+            let strength = 0;
+            let feedback = "";
+
+            if (!password) {
+                strengthBar.style.width = '0%';
+                strengthText.innerText = 'Aguarde...';
+                return;
+            }
+
+            // 1. Tamanho
+            if (password.length > 6) strength += 20;
+            if (password.length > 10) strength += 20;
+            if (password.length > 14) strength += 10;
+
+            // 2. Variedade de caracteres
+            if (/[A-Z]/.test(password)) strength += 10;
+            if (/[a-z]/.test(password)) strength += 10;
+            if (/[0-9]/.test(password)) strength += 10;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+
+            // Definição da cor e texto
+            if (strength < 40) {
+                feedback = "Fraca";
+                strengthBar.className = 'strength-fill strength-weak';
+            } else if (strength < 70) {
+                feedback = "Mediana";
+                strengthBar.className = 'strength-fill strength-medium';
+            } else {
+                feedback = "Forte";
+                strengthBar.className = 'strength-fill strength-strong';
+            }
+            
+            strengthText.innerText = "Força: " + feedback;
+        }
+        
+        // Gera uma senha automaticamente ao carregar a página
+        generateBtn.click();
+
     </script>
 </body>
 </html>
